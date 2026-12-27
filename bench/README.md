@@ -42,7 +42,7 @@ The fake API is not part of this repository.
 
 ## 4. Real tasks: `node bench/tasks.mjs --run` (uses your plan)
 
-Claude Code 2.1.358 with Sonnet 5.6 on a Pro plan did four small tasks in throwaway projects: fix a bug, add a function, name the slowest test, and act on a quiet note in a long build. Each ran three times with the plugin and three times without, with personal settings left out of both. Checks the agent never saw graded the work. `--check` tests those checks and uses nothing.
+Claude Code 2.1.358 with Sonnet 5.6 did four small tasks in throwaway projects: fix a bug, add a function, name the slowest test, and act on a quiet note in a long build. Each ran three times with the plugin and three times without, with personal settings left out of both. Checks the agent never saw graded the work. `--check` tests those checks and uses nothing.
 
 Results: [results-tasks.md](results-tasks.md), one line per run in [results-tasks.jsonl](results-tasks.jsonl).
 
