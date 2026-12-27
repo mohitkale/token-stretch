@@ -43,3 +43,5 @@ The fake API is not part of this repository.
 ## Not measured
 
 Whether real tasks turn out equally well with and without the plugin, and how much longer a plan lasts.
+
+`node bench/tasks.mjs --run` is ready to compare four small tasks with and without the plugin. It uses your plan, so it has not been run yet. `node bench/tasks.mjs --check` tests its graders and uses nothing.
