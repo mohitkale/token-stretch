@@ -23,7 +23,7 @@ for (const name of skills) {
     }
   });
   test(`${name}: uses only files inside its own folder`, () => {
-    for (const [, link] of text.matchAll(/\]\(([^)]+)\)|node (scripts\/\S+)/g).map(m => [0, m[1] ?? m[2]])) assert.ok(fs.existsSync(new URL(`skills/${name}/${link}`, root)), link);
+    for (const [, link] of [...text.matchAll(/\]\(([^)]+)\)|node (scripts\/\S+)/g)].map(m => [0, m[1] ?? m[2]])) assert.ok(fs.existsSync(new URL(`skills/${name}/${link}`, root)), link);
     for (const f of files(`skills/${name}/`).filter(f => f.endsWith('.mjs')))
       for (const [, from] of fs.readFileSync(f, 'utf8').matchAll(/from '([^']+)'/g)) assert.match(from, /^(node:|\.\/)/, `${f} imports ${from}`);
   });
