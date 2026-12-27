@@ -82,7 +82,7 @@ Real runs of Node's test runner, Python's `unittest` and `swift test`, with a fa
 
 **Does it break prompt caching?** No. In captured requests from Claude Code 2.1.358, output was shortened before it was first sent, and all earlier messages stayed the same.
 
-**Is the work as good with the plugin as without?** Not measured yet. That needs real tasks run both ways, which uses up a plan.
+**Is the work as good with the plugin as without?** In a small test, yes, but the test says little about the trimmer. Claude Code with Sonnet 5.6 did 4 small tasks, 3 times each way. All 12 runs were correct with the plugin, and all 12 without it. The total list price was $0.70 with and $0.74 without. That gap is within normal variation, so it is not a saving. The trimmer never acted in the 12 runs with the plugin: the agent piped its output or joined commands together, and those are left alone.
 
 Method, full tables and how to repeat them: [bench/README.md](bench/README.md).
 

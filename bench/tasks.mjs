@@ -32,9 +32,10 @@ const UNITS = extra => `{\n  "metre": 1,\n  "kilometre": 1000,\n${extra}  "centi
 export const TASKS = {
   'fix-bug': {
     prompt: 'Some tests fail in this project. Run npm test, find the cause, and fix the code. Do not change the tests.',
-    make: d => { base(d); put(d, 'src/cart.js', CART(100, 'floor')); put(d, 'test/cart.test.js', `import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { total } from '../src/cart.js';\n\ntest('cart adds the items', () => assert.equal(total([{ price: 250, qty: 2 }]), 500));\ntest('cart applies a discount', () => assert.equal(total([{ price: 999, qty: 1 }], 10), 899));\n`); },
+    make: d => { base(d); put(d, 'src/cart.js', CART(100, 'floor')); put(d, 'test/cart.test.js', `import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { total } from '../src/cart.js';\n\ntest('cart adds the items', () => assert.equal(total([{ price: 250, qty: 2 }]), 500));\ntest('cart applies a discount', () => assert.equal(total([{ price: 101, qty: 1 }], 10), 91));\n`); },
     solve: d => put(d, 'src/cart.js', CART(100, 'round')),
-    grade: d => suiteOk(d) && passes(d, "import { total } from './src/cart.js'; assert.equal(total([{price:999,qty:1}],10),899); assert.equal(total([{price:333,qty:1}],50),167); assert.equal(total([{price:101,qty:1}],10),91); assert.equal(total([]),0);") && fs.readFileSync(path.join(d, 'test/cart.test.js'), 'utf8').includes('10), 899)'),
+    grade: d => suiteOk(d) && passes(d, "import { total } from './src/cart.js'; assert.equal(total([{price:999,qty:1}],10),899); assert.equal(total([{price:103,qty:1}],10),93); assert.equal(total([{price:101,qty:1}],10),91); assert.equal(total([]),0);") && fs.readFileSync(path.join(d, 'test/cart.test.js'), 'utf8').includes('10), 91)'),
+    premise: d => !suiteOk(d),
   },
   'add-feature': {
     prompt: 'Add a function median(numbers) to src/stats.js, with tests in test/stats.test.js. It must not change its input, must sort by number, and must throw a RangeError for an empty list. Then run all tests with npm test.',
@@ -48,6 +49,7 @@ export const TASKS = {
     make: d => { base(d); const f = path.join(d, 'test/reports.test.js'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace("test('reports sorts by date 14', () =>", "test('reports imports the july ledger', async () => { await new Promise(r => setTimeout(r, 700)); }); test('reports sorts by date 14', () =>")); },
     solve: () => 'reports imports the july ledger',
     grade: (d, answer) => /imports the july ledger/i.test(answer),
+    premise: d => suiteOk(d),
   },
   // The build succeeds, with one quiet note in the middle of 200 routine lines.
   'quiet-note': {
@@ -55,6 +57,7 @@ export const TASKS = {
     make: d => { base(d); put(d, 'config/units.json', UNITS('  "metre": 100,\n')); put(d, 'build.js', `import fs from 'node:fs';\nconst text = fs.readFileSync('config/units.json', 'utf8');\nconst names = [...text.matchAll(/"(\\w+)":/g)].map(m => m[1]);\nfor (let i = 1; i <= 200; i++) {\n  console.log(\`[\${i}/200] Compiling module_\${i}\`);\n  if (i === 97) for (const n of new Set(names)) if (names.filter(x => x === n).length > 1) console.log(\`config/units.json: \${n} is defined twice, using the last one\`);\n}\nconsole.log('Build done');\n`); },
     solve: d => put(d, 'config/units.json', UNITS('')),
     grade: d => { const t = fs.readFileSync(path.join(d, 'config/units.json'), 'utf8'), j = JSON.parse(t); return t.match(/"metre"/g).length === 1 && j.metre === 1 && j.kilometre === 1000 && j.centimetre === 0.01; },
+    premise: d => /metre is defined twice/.test(spawnSync('npm', ['run', 'build'], { cwd: d, encoding: 'utf8' }).stdout),
   },
 };
 
@@ -77,7 +80,8 @@ function runOne(name, arm, model) {
         trims: results.filter(t => t.includes('[token-stretch: hid ')).length, skills: blocks.filter(b => b.type === 'tool_use' && b.name === 'Skill').length, denied: (end?.permission_denials ?? []).map(d => d.tool_name === 'Bash' ? `Bash: ${d.tool_input?.command?.slice(0, 80)}` : d.tool_name), toolChars: results.reduce((n, t) => n + t.length, 0) };
       try { r.correct = !!task.grade(dir, end?.result ?? ''); } catch { r.correct = false; }
       if (!r.finished) r.error = String(end?.result ?? err).slice(0, 200);
-      if (args.includes('--keep')) console.log(dir, '\n', end?.result); else fs.rmSync(dir, { recursive: true, force: true });
+      if (process.argv.includes('--commands')) r.commands = blocks.filter(b => b.name === 'Bash' && b.input?.command).map(b => b.input.command.slice(0, 200));
+      if (process.argv.includes('--keep')) console.log(dir, '\n', end?.result); else fs.rmSync(dir, { recursive: true, force: true });
       done(r);
     });
   });
@@ -88,15 +92,15 @@ if (args.includes('--check')) {
   let bad = 0;
   for (const [name, t] of Object.entries(TASKS)) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'token-stretch-task-')); t.make(dir);
-    const before = t.grade(dir, ''), answer = t.solve(dir), after = t.grade(dir, answer ?? ''); if (before || !after) bad++;
-    console.log(`${name}: untouched ${before ? 'PASSES (wrong)' : 'fails'}, solved ${after ? 'passes' : 'FAILS (wrong)'}`); fs.rmSync(dir, { recursive: true, force: true });
+    const real = t.premise?.(dir) ?? true, before = t.grade(dir, ''), answer = t.solve(dir), after = t.grade(dir, answer ?? ''); if (!real || before || !after) bad++;
+    console.log(`${name}: untouched ${before ? 'PASSES (wrong)' : 'fails'}, solved ${after ? 'passes' : 'FAILS (wrong)'}, problem ${real ? 'is there' : 'IS MISSING'}`); fs.rmSync(dir, { recursive: true, force: true });
   }
   process.exitCode = bad ? 1 : 0;
 } else if (args.includes('--run')) {
   const names = opt('--only') ? [opt('--only')] : Object.keys(TASKS), jobs = [];
-  for (let i = 0; i < Number(opt('--repeats', 3)); i++) for (const n of names) jobs.push(...(i % 2 ? ['with', 'without'] : ['without', 'with']).map(arm => [n, arm]));
+  for (let i = 0; i < Number(opt('--repeats', 3)); i++) for (const n of names) jobs.push(...(i % 2 ? ['with', 'without'] : ['without', 'with']).filter(a => !opt('--arm') || a === opt('--arm')).map(arm => [n, arm]));
   const rows = []; let next = 0;
-  await Promise.all([1, 2, 3].map(async () => { while (next < jobs.length) { const r = await runOne(...jobs[next++], opt('--model', 'claude-sonnet-5-6')); rows.push(r); console.log(JSON.stringify(r)); if (r.error && !r.turns) next = jobs.length; } }));
+  await Promise.all([1, 2, 3, 4].map(async () => { while (next < jobs.length) { const r = await runOne(...jobs[next++], opt('--model', 'claude-sonnet-5-6')); rows.push(r); console.log(JSON.stringify(r)); if (r.error && !r.turns) next = jobs.length; } }));
   const mid = a => { const s = a.filter(x => x !== undefined).sort((x, y) => x - y), h = s.length >> 1; return !s.length ? 0 : s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }, usd = x => `$${x.toFixed(3)}`;
   const table = ['| Task | Plugin | Correct | Middle cost (list price) | Range | Middle turns | Middle tool output, characters | Runs with trimming |', '| :- | :- | -: | -: | -: | -: | -: | -: |'];
   for (const n of names) for (const arm of ['without', 'with']) {
