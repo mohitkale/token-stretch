@@ -1,0 +1,10 @@
+{
+  "name": "token-stretch",
+  "version": "0.1.0",
+  "description": "Finds what uses up your AI coding plan, fixes the biggest cause first, and safely shortens long test and build output.",
+  "author": { "name": "mohitkale" },
+  "homepage": "https://github.com/mohitkale/token-stretch",
+  "repository": "https://github.com/mohitkale/token-stretch",
+  "license": "MIT",
+  "keywords": ["tokens", "usage", "limits", "context", "cost"]
+}

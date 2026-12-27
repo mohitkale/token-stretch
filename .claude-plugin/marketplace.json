@@ -1,0 +1,12 @@
+{
+  "name": "token-stretch",
+  "owner": { "name": "mohitkale" },
+  "metadata": { "description": "Make a small AI coding plan last longer." },
+  "plugins": [
+    {
+      "name": "token-stretch",
+      "source": "./",
+      "description": "Finds what uses up your AI coding plan, fixes the biggest cause first, and safely shortens long test and build output."
+    }
+  ]
+}

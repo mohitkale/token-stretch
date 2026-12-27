@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "token-stretch",
+  "version": "0.1.0",
+  "description": "Finds what uses up your AI coding plan and fixes the biggest cause first.",
+  "author": { "name": "mohitkale" },
+  "homepage": "https://github.com/mohitkale/token-stretch",
+  "repository": "https://github.com/mohitkale/token-stretch",
+  "license": "MIT",
+  "extensions": { "com.openai": { "hooks": {} } }
+}
