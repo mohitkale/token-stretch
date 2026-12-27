@@ -40,6 +40,23 @@ We ran Claude Code 2.1.358 and 2.1.114 with an empty settings folder against a s
 
 The fake API is not part of this repository.
 
+## 4. Real tasks: `node bench/tasks.mjs --run` (uses your plan)
+
+Claude Code 2.1.358 with Sonnet 5.6 did four small tasks in throwaway projects: fix a bug, add a function, name the slowest test, and act on a quiet note in a long build. Each ran three times with the plugin and three times without, with personal settings left out of both. Checks the agent never saw graded the work. `--check` tests those checks and uses nothing.
+
+Results: [results-tasks.md](results-tasks.md), one line per run in [results-tasks.jsonl](results-tasks.jsonl).
+
+| | Correct | Total list price | Runs with trimming |
+| :- | -: | -: | -: |
+| Without the plugin | 12 of 12 | $0.74 | 0 of 12 |
+| With the plugin | 12 of 12 | $0.70 | 0 of 12 |
+
+What this shows: having the plugin installed did no harm in these tasks. What it does not show: a saving, or whether trimmed output leads to worse work, because no output was trimmed. The slowest-test task was made to be hard for the trimmer, but it was not put to the test.
+
+Why nothing was trimmed: in two extra runs that recorded the commands, the agent ran `npm test 2>&1 | tail -n 150`, and joined the build with `cat` and `ls`. The trimmer leaves such commands alone.
+
+**Mistakes in our own setup.** Five earlier trial runs are not counted. In the first four the bug-fix task had no failing test, because of our mistake, and the first two each had one blocked action, probably from a temporary folder path problem that we then fixed. In the fifth, a repeat of the same broken task, the agent said that nothing failed and changed nothing. `--check` now confirms that each task has its problem. One more pair, after the fix, was correct both ways and is not counted either. In one of the early runs the trimmer did act.
+
 ## Not measured
 
-Whether real tasks turn out equally well with and without the plugin, and how much longer a plan lasts.
+How much longer a plan lasts, larger tasks, other models, and work that depends on trimmed output.

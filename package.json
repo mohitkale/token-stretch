@@ -1,11 +1,11 @@
 {
   "name": "token-stretch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/report.test.mjs tests/skills-format.test.mjs tests/trim.test.mjs",
     "bench": "node bench/survival.mjs && node bench/real.mjs"
   },
   "license": "MIT"

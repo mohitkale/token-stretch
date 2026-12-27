@@ -91,6 +91,9 @@ test('wrapper: same exit code and output for a command it does not know', () => 
   for (const code of [0, 1, 7]) { const r = wrap('--', 'node', '-e', `console.log('a b');console.error('c');process.exit(${code})`); assert.equal(r.status, code); assert.deepEqual(r.stdout.trim().split('\n').sort(), ['a b', 'c']); }
   assert.equal(wrap('--', 'no-such-program-here').status, 127); assert.equal(wrap().status, 2);
 });
+test('wrapper: starts npm, which is a .cmd file on Windows', () => {
+  const r = wrap('--', 'npm', '--version'); assert.equal(r.status, 0); assert.match(r.stdout, /^\d+\.\d+/);
+});
 test('wrapper: works through the shell and reports a killed command', { skip: process.platform === 'win32' }, () => {
   assert.equal(wrap('-c', 'echo one && exit 3').status, 3); assert.equal(wrap('-c', 'kill -9 $$').status, 137);
 });
