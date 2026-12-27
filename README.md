@@ -92,7 +92,7 @@ Method, full tables and how to repeat them: [bench/README.md](bench/README.md).
 - Automatic trimming works in Claude Code 2.1.358. Version 2.1.114 ignores it and shows the full output. Versions between were not tested.
 - Bad news written exactly like a pass can be hidden, for example `✓ uploaded 0 files`. It is still in the full copy.
 - The report's percentages are estimates based on list prices, because plans do not publish an exact formula.
-- Not tested on Windows or Linux, in Codex, or in Cursor. The report was tested on Codex logs.
+- The automated tests pass on macOS, Linux and Windows. In a live session it was tried only in Claude Code on macOS, not in Codex or Cursor. The report was tested on Codex logs.
 
 ## Privacy
 

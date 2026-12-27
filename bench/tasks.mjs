@@ -61,7 +61,7 @@ export const TASKS = {
 const ALLOWED = ['Read', 'Edit', 'Write', 'Glob', 'Grep', ...['npm test', 'npm run', 'node', 'ls', 'cat', 'grep', 'sed', 'head', 'tail', 'wc', 'find', 'sort', 'awk', 'cd', 'pwd', 'echo'].map(c => `Bash(${c}:*)`)];
 
 function runOne(name, arm, model) {
-  const task = TASKS[name], dir = fs.mkdtempSync(path.join(os.tmpdir(), 'token-stretch-task-')); task.make(dir);
+  const task = TASKS[name], dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'token-stretch-task-')); task.make(dir);
   const args = ['-p', task.prompt, '--model', model, '--output-format', 'stream-json', '--verbose', '--no-session-persistence', '--setting-sources', 'project', '--strict-mcp-config',
     '--max-budget-usd', '0.5', '--permission-mode', 'acceptEdits', '--allowedTools', ALLOWED.join(','), ...(arm === 'with' ? ['--plugin-dir', repo] : [])];
   return new Promise(done => {
@@ -74,10 +74,11 @@ function runOne(name, arm, model) {
       const events = out.split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } }), end = events.find(e => e.type === 'result');
       const blocks = events.flatMap(e => Array.isArray(e.message?.content) ? e.message.content : []), results = blocks.filter(b => b.type === 'tool_result').map(b => JSON.stringify(b.content));
       const r = { task: name, arm, model, finished: !!end && !end.is_error, turns: end?.num_turns, cost: end?.total_cost_usd, input: end?.usage?.input_tokens, write: end?.usage?.cache_creation_input_tokens, read: end?.usage?.cache_read_input_tokens, output: end?.usage?.output_tokens,
-        trims: results.filter(t => t.includes('[token-stretch: hid ')).length, skills: blocks.filter(b => b.type === 'tool_use' && b.name === 'Skill').length, denied: end?.permission_denials?.length, toolChars: results.reduce((n, t) => n + t.length, 0) };
+        trims: results.filter(t => t.includes('[token-stretch: hid ')).length, skills: blocks.filter(b => b.type === 'tool_use' && b.name === 'Skill').length, denied: (end?.permission_denials ?? []).map(d => d.tool_name === 'Bash' ? `Bash: ${d.tool_input?.command?.slice(0, 80)}` : d.tool_name), toolChars: results.reduce((n, t) => n + t.length, 0) };
       try { r.correct = !!task.grade(dir, end?.result ?? ''); } catch { r.correct = false; }
       if (!r.finished) r.error = String(end?.result ?? err).slice(0, 200);
-      fs.rmSync(dir, { recursive: true, force: true }); done(r);
+      if (args.includes('--keep')) console.log(dir, '\n', end?.result); else fs.rmSync(dir, { recursive: true, force: true });
+      done(r);
     });
   });
 }
